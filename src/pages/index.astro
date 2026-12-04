@@ -1,0 +1,269 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import foliageTexture from '../assets/foliage-texture.jpg';
+
+const FEATURED_TAGS = [
+  '3d-printing',
+  'woodworking',
+  'metalworking',
+  'electronics',
+  'art',
+] as const;
+
+const entries = await getCollection('posts');
+
+const localImages = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/content/posts/**/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true }
+);
+
+const tagCounts = new Map<string, number>();
+const tagCover = new Map<string, ImageMetadata>();
+
+const sortedEntries = entries
+  .map((entry) => {
+    const slug = entry.id.replace(/\/index$/, '');
+    const prefix = `/src/content/posts/${slug}/`;
+    const images = Object.entries(localImages)
+      .filter(([path]) => path.startsWith(prefix))
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, mod]) => mod.default);
+
+    const dateStr =
+      entry.data.date instanceof Date
+        ? entry.data.date.toISOString().slice(0, 10)
+        : String(entry.data.date).slice(0, 10);
+
+    return { entry, slug, dateStr, cover: images[0] };
+  })
+  .sort((a, b) => b.dateStr.localeCompare(a.dateStr));
+
+for (const item of sortedEntries) {
+  for (const tag of item.entry.data.tags ?? []) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    if (!tagCover.has(tag) && item.cover) {
+      tagCover.set(tag, item.cover);
+    }
+  }
+}
+
+const featuredTags = FEATURED_TAGS.map((tag) => ({
+  tag,
+  count: tagCounts.get(tag) ?? 0,
+  cover: tagCover.get(tag),
+}));
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Portfolio — Matthijs Bos</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 2.5rem 1.5rem 3.5rem;
+        background: #ffffff;
+        color: #111111;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        margin: 0 0 2rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      @media (max-width: 720px) {
+        .grid-3 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 480px) {
+        .grid-3 {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .tile {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        background: #f3f4f6;
+        overflow: hidden;
+        box-sizing: border-box;
+      }
+
+      .intro-tile {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 1.5rem;
+        background: #1f2937;
+        color: #ffffff;
+      }
+
+      .intro-bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .intro-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.35) 0%,
+          rgba(0, 0, 0, 0.52) 100%
+        );
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .intro-content {
+        position: relative;
+        z-index: 2;
+        margin-top: auto;
+      }
+
+      .intro-name {
+        margin: 0 0 0.75rem;
+        font-size: 1.85rem;
+        font-weight: 700;
+        line-height: 1.15;
+        color: #ffffff;
+      }
+
+      .intro-bio {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.45;
+        color: #ffffff;
+        max-width: 24ch;
+      }
+
+      .intro-link {
+        position: relative;
+        z-index: 2;
+        margin-top: auto;
+        align-self: flex-start;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+
+      .intro-link:hover {
+        text-decoration: underline;
+      }
+
+      .photo-tile {
+        display: block;
+        width: 100%;
+        height: 100%;
+        color: #ffffff;
+        text-decoration: none;
+      }
+
+      .photo-tile img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .tile-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.35) 0%,
+          rgba(0, 0, 0, 0.05) 45%,
+          rgba(0, 0, 0, 0.55) 100%
+        );
+        pointer-events: none;
+      }
+
+      .tile-bottom {
+        position: absolute;
+        left: 1rem;
+        right: 1rem;
+        bottom: 0.9rem;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        color: #ffffff;
+        font-size: 0.9rem;
+        z-index: 1;
+      }
+
+      .footer-link {
+        display: inline-block;
+        margin-top: 2.25rem;
+        color: #111111;
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+
+      .footer-link:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Portfolio</h1>
+
+      <div class="grid-3">
+        <div class="tile intro-tile">
+          <Image src={foliageTexture} alt="" class="intro-bg" width={600} height={600} />
+          <div class="intro-scrim" />
+          <div class="intro-content">
+            <h2 class="intro-name">Matthijs Bos</h2>
+            <p class="intro-bio">
+              Exploring the spectrum between traditional craftsmanship and modern technology
+            </p>
+          </div>
+          <a
+            href="https://linkedin.com/in/bosmatthijs"
+            class="intro-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            about me
+          </a>
+        </div>
+
+        {featuredTags.map(({ tag, count, cover }) => (
+          <a href={`/tags/${tag}/`} class="tile photo-tile">
+            {cover && <Image src={cover} alt={`#${tag}`} width={600} height={600} />}
+            <div class="tile-scrim" />
+            <span class="tile-bottom">
+              <span>#{tag}</span>
+              <span>{count}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <a href="/tags/" class="footer-link">All topics</a>
+    </div>
+  </body>
+</html>

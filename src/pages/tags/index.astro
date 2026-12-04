@@ -1,0 +1,204 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+
+const entries = await getCollection('posts');
+
+const localImages = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/content/posts/**/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true }
+);
+
+const tagCover = new Map<string, ImageMetadata>();
+const tagCounts = new Map<string, number>();
+
+const sortedEntries = entries
+  .map((entry) => {
+    const slug = entry.id.replace(/\/index$/, '');
+    const prefix = `/src/content/posts/${slug}/`;
+
+    const images = Object.entries(localImages)
+      .filter(([path]) => path.startsWith(prefix))
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, mod]) => mod.default);
+
+    const dateStr =
+      entry.data.date instanceof Date
+        ? entry.data.date.toISOString().slice(0, 10)
+        : String(entry.data.date).slice(0, 10);
+
+    return { entry, dateStr, cover: images[0] };
+  })
+  .sort((a, b) => b.dateStr.localeCompare(a.dateStr));
+
+for (const item of sortedEntries) {
+  for (const tag of item.entry.data.tags ?? []) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    if (!tagCover.has(tag) && item.cover) {
+      tagCover.set(tag, item.cover);
+    }
+  }
+}
+
+const tags = Array.from(tagCounts.keys()).sort((a, b) =>
+  a.localeCompare(b, undefined, { sensitivity: 'base' })
+);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>All topics — Portfolio</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 2.5rem 1.5rem 3.5rem;
+        background: #ffffff;
+        color: #111111;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      .top-bar {
+        display: flex;
+        align-items: baseline;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .back-link {
+        color: #111111;
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+
+      .back-link:hover {
+        text-decoration: underline;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      @media (max-width: 720px) {
+        .grid-3 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 480px) {
+        .grid-3 {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .tile {
+        position: relative;
+        display: block;
+        aspect-ratio: 1 / 1;
+        background: #f3f4f6;
+        overflow: hidden;
+        text-decoration: none;
+        color: #111111;
+      }
+
+      .tile img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .tile-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.35) 0%,
+          rgba(0, 0, 0, 0.04) 45%,
+          rgba(0, 0, 0, 0.55) 100%
+        );
+        pointer-events: none;
+      }
+
+      .tile-top {
+        position: absolute;
+        top: 0.9rem;
+        left: 1rem;
+        font-size: 0.9rem;
+        color: #ffffff;
+        z-index: 1;
+      }
+
+      .tile-bottom {
+        position: absolute;
+        left: 1rem;
+        right: 1rem;
+        bottom: 0.9rem;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        color: #ffffff;
+        z-index: 1;
+      }
+
+      .tile--empty .tile-top {
+        color: #6b7280;
+      }
+
+      .tile--empty .tile-bottom {
+        color: #111111;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="top-bar">
+        <a href="/" class="back-link">[Back to overview]</a>
+        <h1>All topics</h1>
+      </div>
+
+      <div class="grid-3">
+        {tags.map((tag) => {
+          const cover = tagCover.get(tag);
+          const count = tagCounts.get(tag) ?? 0;
+
+          return (
+            <a
+              href={`/tags/${tag}/`}
+              class={cover ? 'tile' : 'tile tile--empty'}
+              title={`#${tag} (${count})`}
+            >
+              {cover && (
+                <>
+                  <Image src={cover} alt={`#${tag}`} width={600} height={600} />
+                  <div class="tile-scrim" />
+                </>
+              )}
+              <span class="tile-bottom">
+                <span>#{tag}</span>
+                <span>{count}</span>
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </body>
+</html>

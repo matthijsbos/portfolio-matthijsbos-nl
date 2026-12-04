@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+
+# build output & astro cache
+dist/
+.astro/
+
+# environment & local secrets
+.env
+.env.*
+!.env.example
+
+# wrangler / cloudflare local state
+.wrangler/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db

@@ -1,0 +1,439 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('posts');
+  return entries.map((entry) => {
+    const slug = entry.id.replace(/\/index$/, '');
+    return {
+      params: { slug },
+      props: { entry, slug },
+    };
+  });
+}
+
+function captionFromFile(fileName: string): string {
+  return fileName
+    .replace(/\.[^.]+$/, '')
+    .replace(/^\d+[-_]?/, '')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+const { entry, slug } = Astro.props;
+const { Content } = await render(entry);
+
+const localImages = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/content/posts/**/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true }
+);
+
+const prefix = `/src/content/posts/${slug}/`;
+
+const photos = Object.entries(localImages)
+  .filter(([path]) => path.startsWith(prefix))
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([path, mod]) => {
+    const file = path.slice(prefix.length);
+    return { file, mod: mod.default, caption: captionFromFile(file) };
+  });
+
+const links = (entry.data.links ?? []).map((item) => {
+  if (typeof item === 'string') {
+    try {
+      const hostname = new URL(item).hostname.replace(/^www\./, '');
+      return { label: hostname, url: item };
+    } catch {
+      return { label: item, url: item };
+    }
+  }
+  return item;
+});
+
+const dateStr =
+  entry.data.date instanceof Date
+    ? entry.data.date.toISOString().slice(0, 10)
+    : String(entry.data.date).slice(0, 10);
+
+const tags = entry.data.tags ?? [];
+const primaryTag = tags[0];
+const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{dateStr} — Portfolio</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 2.5rem 1.5rem 3.5rem;
+        background: #ffffff;
+        color: #111111;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-bottom: 2rem;
+        color: #111111;
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+
+      .back-link:hover {
+        text-decoration: underline;
+      }
+
+      .post-layout {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        align-items: stretch;
+      }
+
+      .media-col {
+        grid-column: 1 / span 2;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        align-content: start;
+      }
+
+      .info-col {
+        grid-column: 3;
+        grid-row: 1 / -1;
+        height: 100%;
+        box-sizing: border-box;
+        background: #f8f9fa;
+        padding: 1.35rem;
+        display: flex;
+        flex-direction: column;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 720px) {
+        .post-layout {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .media-col {
+          grid-column: 1 / -1;
+        }
+
+        .info-col {
+          grid-column: 1 / -1;
+          grid-row: auto;
+          height: auto;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .media-col {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .tile {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        background: #f3f4f6;
+        overflow: hidden;
+      }
+
+      .photo-btn {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: zoom-in;
+        text-align: left;
+      }
+
+      .photo-btn img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .photo-label {
+        position: absolute;
+        top: 0.9rem;
+        left: 1rem;
+        font-size: 0.9rem;
+        color: #ffffff;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+      }
+
+      .info-meta {
+        font-weight: 500;
+        color: #111111;
+      }
+
+      .info-desc {
+        margin: 0.9rem 0;
+        color: #222222;
+      }
+
+      .info-desc :first-child {
+        margin-top: 0;
+      }
+
+      .info-desc :last-child {
+        margin-bottom: 0;
+      }
+
+      .info-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem 0.75rem;
+        margin-top: 0.35rem;
+      }
+
+      .info-tags a {
+        color: #111111;
+        text-decoration: none;
+        font-size: 0.85rem;
+      }
+
+      .info-tags a:hover {
+        text-decoration: underline;
+      }
+
+      .info-links {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        margin-top: 1.1rem;
+      }
+
+      .info-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: #111111;
+        text-decoration: none;
+        font-size: 0.88rem;
+      }
+
+      .info-links a:hover {
+        text-decoration: underline;
+      }
+
+      .link-icon {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* Slide / Carousel mode */
+      .slide-view[hidden] {
+        display: none;
+      }
+
+      .slide-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #f9fafb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .slide-frame img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .slide-label {
+        position: absolute;
+        top: 1rem;
+        left: 1.1rem;
+        font-size: 0.95rem;
+        color: #111111;
+        background: rgba(255, 255, 255, 0.85);
+        padding: 0.15rem 0.45rem;
+      }
+
+      .dots {
+        display: flex;
+        justify-content: center;
+        gap: 0.85rem;
+        margin-top: 1.25rem;
+      }
+
+      .dot-btn {
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        border: 1.5px solid #111111;
+        background: transparent;
+        padding: 0;
+        cursor: pointer;
+      }
+
+      .dot-btn.is-active {
+        background: #111111;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div id="grid-mode">
+        <a id="back-to-topic" href={primaryTag ? `/tags/${primaryTag}/` : '/'} class="back-link">
+          [Back to topic]
+        </a>
+
+        <div class="post-layout">
+          <div class="media-col">
+            {photos.map((p, i) => (
+              <div class="tile">
+                <button type="button" class="photo-btn" data-slide-index={i}>
+                  <Image src={p.mod} alt={p.caption} width={600} height={600} />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <aside class="info-col">
+            <div class="info-meta">{dateStr}</div>
+            {entry.data.location && <div class="info-meta">{entry.data.location}</div>}
+            {entry.data.note && <p class="info-desc">{entry.data.note}</p>}
+            {hasBody && (
+              <div class="info-desc">
+                <Content />
+              </div>
+            )}
+            {tags.length > 0 && (
+              <div class="info-tags">
+                {tags.map((tag) => (
+                  <a href={`/tags/${tag}/`}>#{tag}</a>
+                ))}
+              </div>
+            )}
+            {links.length > 0 && (
+              <div class="info-links">
+                {links.map((link) => (
+                  <a href={link.url} rel="noopener noreferrer">
+                    <svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    </svg>
+                    <span>{link.label || 'Link'}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </aside>
+        </div>
+      </div>
+
+      <div id="slide-mode" class="slide-view" hidden>
+        <button
+          type="button"
+          id="back-to-post"
+          class="back-link"
+          style="background: none; border: 0; padding: 0; cursor: pointer;"
+        >
+          [Back to post]
+        </button>
+
+        <div class="slide-frame">
+          <img id="slide-img" src="" alt="" />
+        </div>
+
+        {photos.length > 0 && (
+          <div class="dots" id="slide-dots">
+            {photos.map((p, i) => (
+              <button
+                type="button"
+                class="dot-btn"
+                data-index={i}
+                data-src={p.mod.src}
+                data-alt={p.caption}
+                aria-label={`Photo ${i + 1}`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const fromTag = params.get('from');
+      const backLink = document.getElementById('back-to-topic') as HTMLAnchorElement | null;
+      if (fromTag && backLink) {
+        backLink.href = `/tags/${encodeURIComponent(fromTag)}/`;
+      }
+
+      const gridMode = document.getElementById('grid-mode') as HTMLElement;
+      const slideMode = document.getElementById('slide-mode') as HTMLElement;
+      const backToPost = document.getElementById('back-to-post') as HTMLButtonElement;
+      const slideImg = document.getElementById('slide-img') as HTMLImageElement;
+      const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('.dot-btn'));
+
+      let activeIdx = 0;
+
+      function setSlide(index: number) {
+        if (dots.length === 0) return;
+        activeIdx = ((index % dots.length) + dots.length) % dots.length;
+        const target = dots[activeIdx];
+        slideImg.src = target.dataset.src ?? '';
+        slideImg.alt = target.dataset.alt ?? '';
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === activeIdx));
+      }
+
+      function openSlide(index: number) {
+        gridMode.hidden = true;
+        slideMode.hidden = false;
+        setSlide(index);
+      }
+
+      function closeSlide() {
+        slideMode.hidden = true;
+        gridMode.hidden = false;
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('.photo-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openSlide(Number(btn.dataset.slideIndex ?? 0));
+        });
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => setSlide(Number(dot.dataset.index ?? 0)));
+      });
+
+      backToPost?.addEventListener('click', closeSlide);
+
+      document.addEventListener('keydown', (e) => {
+        if (slideMode.hidden) return;
+        if (e.key === 'Escape') closeSlide();
+        if (e.key === 'ArrowLeft') setSlide(activeIdx - 1);
+        if (e.key === 'ArrowRight') setSlide(activeIdx + 1);
+      });
+    </script>
+  </body>
+</html>

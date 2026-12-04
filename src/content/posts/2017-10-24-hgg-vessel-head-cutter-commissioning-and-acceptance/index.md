@@ -1,0 +1,7 @@
+---
+date: 2017-10-24
+location: Bryansk, Russia
+tags: [commissioning, site-acceptance, operator-training, hgg, vessel-head-cutting, plasma-cutting, gas-cutting, industrial-automation, bryansk, russia]
+note: "Final on-site commissioning, operator training, and site acceptance (SAT) in Bryansk, Russia for an HGG vessel head profiling and cutting machine—covering rotary table setup, plasma and gas cutting workflows, multi-axis/3D cutting geometry on domed heads, and shop-floor handover."
+links: []
+---
