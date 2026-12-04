@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
-const TARGET_DIRS = ['src/content/posts', 'src/assets'];
+const TARGET_DIRS = ['src/content/posts/2021-01-09-samsung-smart-tv-power-diagnosis'];
 const MAX_DIMENSION = 1800;
 const JPEG_QUALITY = 83;
 const PNG_COMPRESSION = 9;
