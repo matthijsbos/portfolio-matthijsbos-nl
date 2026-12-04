@@ -1,5 +1,6 @@
 ---
 date: 2025-06-09
+location: Opperdoes, NL
 tags: [home-automation, 3d-printing, cad, electronics, esp32, modular-sensor]
 note: "Concept development for a unified 35mm cylindrical home automation sensor platform. Exploring a shared mechanical footprint across multiple sensor types, validated with a working sound pressure level (SPL) meter prototype."
 links:

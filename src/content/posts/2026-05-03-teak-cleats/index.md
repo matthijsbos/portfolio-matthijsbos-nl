@@ -1,5 +1,6 @@
 ---
 date: 2026-05-03
+location: Opperdoes, NL
 tags: [polder-barge, woodworking, teak, marine, cad]
 note: "180mm cleats shaped from teak and modeled in Onshape."
 links:

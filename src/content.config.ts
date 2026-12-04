@@ -13,16 +13,16 @@ const posts = defineCollection({
   loader: glob({ pattern: '**/index.md', base: './src/content/posts' }),
   schema: z.object({
     date: z.union([z.string(), z.date()]),
-    location: z.string().optional(),
+    location: z.string(),
     tags: z.array(z.string()).default([]),
-    note: z.string().optional(),
+    note: z.string(),
     links: z
       .array(
         z.object({
           label: z.string(),
           url: z.string().url(),
         })
-      ).optional()
+      ).default([])
   }),
 });
 
