@@ -1,7 +1,7 @@
 ---
 date: 2023-11-28
 location: Westwoud, NL
-tags: [plc, automation, 3d-printing, cad, industry, test-stand, joz, prusa-mini]
+tags: [plc, automation, 3d-printing, cad, test-stand, joz, prusa-mini]
 note: "Modular aluminum-extrusion PLC test stand for manual scenario testing of a chemical process prior to full-machine commissioning, using 3D-printed front panels to mount dual PLC/HMI units and I/O controls for rapid iteration."
 links:
   - label: Onshape CAD Model
