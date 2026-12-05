@@ -1,7 +1,7 @@
 ---
 date: 2024-09-15
 location: Opperdoes, NL
-tags: [art, lighting, wood-veneer, 3d-printing, cad, esphome, home-assistant]
+tags: [art, lighting, 3d-printing, electronics, cad, esphome, home-assistant, project-smart-home, prusa-mini]
 note: "Modular hexagonal wall lamp built with 3D-printed side frames, a 2–3mm epoxy-diffuser pour faced with real oak veneer, and addressable LEDs driven via ESPHome and Home Assistant."
 links:
   - label: Onshape CAD Model

@@ -1,7 +1,7 @@
 ---
 date: 2023-04-17
 location: Opperdoes, NL
-tags: ["woodworking", "3d-printing"]
+tags: ["woodworking", "3d-printing", "prusa-mini"]
 note: "Custom raised-panel headboard in MDF matching interior door shapes using a 3D-printed router guide for the sloped section, reused trimwork, scratch-built shelf, and a matching picture frame from offcuts."
 links:
   - label: "Printables — Raised Panel Jig for Handheld Router"

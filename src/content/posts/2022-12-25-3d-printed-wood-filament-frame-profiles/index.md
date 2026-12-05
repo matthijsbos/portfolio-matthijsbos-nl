@@ -1,7 +1,7 @@
 ---
 date: 2022-12-25
 location: Abbekerk, NL
-tags: ["3d-printing", "woodworking"]
+tags: ["3d-printing", "woodworking", zonestar-z9]
 note: "Experimenting with 3D printing wood-filled filament through a 0.6 mm nozzle to produce decorative molding profiles for a custom picture frame gift."
 links:
   - label: "Onshape CAD — Picture Frame Profile"

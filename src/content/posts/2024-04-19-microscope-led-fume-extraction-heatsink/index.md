@@ -1,7 +1,7 @@
 ---
 date: 2024-04-19
 location: Opperdoes, NL
-tags: ["metalworking", "3d-printing", "cad"]
+tags: ["metalworking", "3d-printing", "cad", prusa-mini]
 note: "Fabricating an aluminum ring heatsink and airflow ducting for a combined stereo-microscope LED ring and soldering fume extractor, using a sacrificial 3D-printed drill guide for accurate hole placement and thermal paste for LED mounting."
 links:
   - label: "Onshape CAD — LED Ring & Fume Extraction"
