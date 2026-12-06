@@ -1,7 +1,7 @@
 ---
 date: 2026-05-03
 location: Opperdoes, NL
-tags: [woodworking, teak, cad, project-punter]
+tags: [woodworking, teak, cad, project-punter, boats]
 note: "180mm cleats shaped from teak and modeled in Onshape. Mounted on the boat's benches."
 links:
   - label: Onshape CAD Model
