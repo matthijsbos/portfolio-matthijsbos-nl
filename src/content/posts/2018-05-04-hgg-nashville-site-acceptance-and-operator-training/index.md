@@ -1,7 +1,7 @@
 ---
 date: 2018-05-04
 location: Nashville, TN, USA
-tags: [plasma-cutting, robotics, industry, hgg, metalworking]
+tags: [plasma-cutting, robotics, industry, hgg, metalworking, fat-sat, training]
 note: On-site optimization, coordination, operator training, and final site acceptance (SAT) of robotic plasma steel cutting solution in Nashville, TN, USA.
 links:
   - label: Youtube - Video 1
