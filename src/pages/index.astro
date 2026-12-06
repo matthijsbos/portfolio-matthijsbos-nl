@@ -74,11 +74,31 @@ const featuredTags = FEATURED_TAGS.map((tag) => ({
         margin: 0 auto;
       }
 
+      .top-bar {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
       h1 {
-        margin: 0 0 2rem;
+        margin: 0;
+        padding-left: 1.5rem;
         font-size: 1.5rem;
         font-weight: 700;
         letter-spacing: -0.02em;
+      }
+
+      .topics-link {
+        padding-right: 1.5rem;
+        color: #111111;
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+
+      .topics-link:hover {
+        text-decoration: underline;
       }
 
       .grid-3 {
@@ -108,12 +128,13 @@ const featuredTags = FEATURED_TAGS.map((tag) => ({
       }
 
       .intro-tile {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding: 1.5rem;
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 1.5rem 1.5rem 0.9rem;
         background: #1f2937;
         color: #ffffff;
+        text-decoration: none;
       }
 
       .intro-bg {
@@ -131,17 +152,24 @@ const featuredTags = FEATURED_TAGS.map((tag) => ({
         inset: 0;
         background: linear-gradient(
           to bottom,
-          rgba(0, 0, 0, 0.35) 0%,
-          rgba(0, 0, 0, 0.52) 100%
+          rgba(0, 0, 0, 0) 0%,
+          rgba(0, 0, 0, 0.72) 100%
         );
         pointer-events: none;
         z-index: 1;
       }
 
-      .intro-content {
+      .intro-inner {
         position: relative;
         z-index: 2;
-        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+      }
+
+      .intro-content {
+        margin: auto 0;
       }
 
       .intro-name {
@@ -160,17 +188,15 @@ const featuredTags = FEATURED_TAGS.map((tag) => ({
         max-width: 24ch;
       }
 
-      .intro-link {
-        position: relative;
-        z-index: 2;
-        margin-top: auto;
+      .intro-cta {
+        display: inline-block;
         align-self: flex-start;
+        line-height: 1;
         color: #ffffff;
-        text-decoration: none;
         font-size: 0.9rem;
       }
 
-      .intro-link:hover {
+      .intro-tile:hover .intro-cta {
         text-decoration: underline;
       }
 
@@ -209,47 +235,41 @@ const featuredTags = FEATURED_TAGS.map((tag) => ({
         display: flex;
         align-items: baseline;
         justify-content: space-between;
+        line-height: 1;
         color: #ffffff;
         font-size: 0.9rem;
         z-index: 1;
       }
 
-      .footer-link {
-        display: inline-block;
-        margin-top: 2.25rem;
-        color: #111111;
-        text-decoration: none;
-        font-size: 0.9rem;
-      }
-
-      .footer-link:hover {
+      .photo-tile:hover .tile-bottom {
         text-decoration: underline;
       }
     </style>
   </head>
   <body>
     <div class="wrap">
-      <h1>Portfolio</h1>
+      <div class="top-bar">
+        <h1>Portfolio</h1>
+        <a href="/tags/" class="topics-link">All topics</a>
+      </div>
 
       <div class="grid-3">
-        <div class="tile intro-tile">
+        <a
+          href="about/"
+          class="tile intro-tile"
+        >
           <Image src={foliageTexture} alt="" class="intro-bg" width={600} height={600} />
           <div class="intro-scrim" />
-          <div class="intro-content">
-            <h2 class="intro-name">Matthijs Bos</h2>
-            <p class="intro-bio">
-              Exploring the spectrum between traditional craftsmanship and modern technology
-            </p>
+          <div class="intro-inner">
+            <div class="intro-content">
+              <h2 class="intro-name">Matthijs Bos</h2>
+              <p class="intro-bio">
+                Exploring the spectrum between traditional craftsmanship and modern technology
+              </p>
+            </div>
+            <span class="intro-cta">about me</span>
           </div>
-          <a
-            href="about/"
-            class="intro-link"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            about me
-          </a>
-        </div>
+        </a>
 
         {featuredTags.map(({ tag, count, cover }) => (
           <a href={`/tags/${tag}/`} class="tile photo-tile">
@@ -262,8 +282,6 @@ const featuredTags = FEATURED_TAGS.map((tag) => ({
           </a>
         ))}
       </div>
-
-      <a href="/tags/" class="footer-link">All topics</a>
     </div>
   </body>
 </html>

@@ -80,9 +80,15 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
         margin: 0 auto;
       }
 
-      .back-link {
-        display: inline-block;
+      .top-bar {
+        display: flex;
+        align-items: baseline;
+        justify-content: flex-end;
         margin-bottom: 2rem;
+      }
+
+      .back-link {
+        padding-right: 1.5rem;
         color: #111111;
         text-decoration: none;
         font-size: 0.9rem;
@@ -125,14 +131,15 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        .media-col {
-          grid-column: 1 / -1;
-        }
-
         .info-col {
+          order: -1;
           grid-column: 1 / -1;
           grid-row: auto;
           height: auto;
+        }
+
+        .media-col {
+          grid-column: 1 / -1;
         }
       }
 
@@ -301,9 +308,11 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
   <body>
     <div class="wrap">
       <div id="grid-mode">
-        <a id="back-to-topic" href={primaryTag ? `/tags/${primaryTag}/` : '/'} class="back-link">
-          [Back to topic]
-        </a>
+        <div class="top-bar">
+          <a id="back-to-topic" href={primaryTag ? `/tags/${primaryTag}/` : '/'} class="back-link">
+            ← {primaryTag ? `#${primaryTag}` : 'Portfolio'}
+          </a>
+        </div>
 
         <div class="post-layout">
           <div class="media-col">
@@ -350,14 +359,16 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
       </div>
 
       <div id="slide-mode" class="slide-view" hidden>
-        <button
-          type="button"
-          id="back-to-post"
-          class="back-link"
-          style="background: none; border: 0; padding: 0; cursor: pointer;"
-        >
-          [Back to post]
-        </button>
+        <div class="top-bar">
+          <button
+            type="button"
+            id="back-to-post"
+            class="back-link"
+            style="background: none; border: 0; cursor: pointer;"
+          >
+            ← Post
+          </button>
+        </div>
 
         <div class="slide-frame">
           <img id="slide-img" src="" alt="" />
@@ -386,6 +397,7 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
       const backLink = document.getElementById('back-to-topic') as HTMLAnchorElement | null;
       if (fromTag && backLink) {
         backLink.href = `/tags/${encodeURIComponent(fromTag)}/`;
+        backLink.textContent = `← #${fromTag}`;
       }
 
       const gridMode = document.getElementById('grid-mode') as HTMLElement;
@@ -395,6 +407,7 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
       const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('.dot-btn'));
 
       let activeIdx = 0;
+      let pushedSlideState = false;
 
       function setSlide(index: number) {
         if (dots.length === 0) return;
@@ -405,16 +418,36 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
         dots.forEach((d, i) => d.classList.toggle('is-active', i === activeIdx));
       }
 
+      function showGrid() {
+        slideMode.hidden = true;
+        gridMode.hidden = false;
+        pushedSlideState = false;
+      }
+
       function openSlide(index: number) {
         gridMode.hidden = true;
         slideMode.hidden = false;
         setSlide(index);
+        if (!pushedSlideState) {
+          history.pushState({ slideView: true }, '', window.location.href);
+          pushedSlideState = true;
+        }
       }
 
       function closeSlide() {
-        slideMode.hidden = true;
-        gridMode.hidden = false;
+        if (slideMode.hidden) return;
+        if (pushedSlideState) {
+          history.back();
+        } else {
+          showGrid();
+        }
       }
+
+      window.addEventListener('popstate', () => {
+        if (!slideMode.hidden) {
+          showGrid();
+        }
+      });
 
       document.querySelectorAll<HTMLButtonElement>('.photo-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
