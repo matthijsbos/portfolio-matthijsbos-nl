@@ -1,7 +1,7 @@
 ---
 date: 2026-11-07
 location: Opperdoes, NL
-tags: [3d-printing, woodworking, cad, hand-tools, prusa-mini]
+tags: [3d-printing, woodworking, cad, prusa-mini]
 note: "3D-printed twist-up paste wax dispenser modeled in Onshape and filled with a 1:2 mix of local beeswax and mineral oil for lubricating hand plane soles."
 links:
   - label: Onshape CAD Model
