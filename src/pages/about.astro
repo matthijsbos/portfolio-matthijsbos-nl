@@ -655,6 +655,10 @@ for (const item of sortedEntries) {
         <div class="card span-2">
           <h2 class="profile-name">{profile.name}</h2>
           <p class="profile-summary">{profile.summary}</p>
+          <p class="links-row">
+            <span>Location: {profile.location}</span>
+            <span>Age: {profile.age}</span>
+          </p>
           <div class="links-row">
             {profile.links.map((link) => (
               <a href={link.href} target="_blank" rel="noopener noreferrer">
@@ -672,14 +676,6 @@ for (const item of sortedEntries) {
         </div>
 
         <div class="card span-2 meta-grid">
-          <div>
-            <h3 class="mini-heading">Details</h3>
-            <p class="details-line">
-              <span><strong>Age:</strong> {profile.age}</span>
-              <span><strong>Location:</strong> {profile.location}</span>
-            </p>
-          </div>
-
           <div>
             <h3 class="mini-heading">Interests</h3>
             {profile.interests.map((item) => (
