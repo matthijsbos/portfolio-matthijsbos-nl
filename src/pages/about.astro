@@ -1,0 +1,796 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import profilePhoto from '../assets/profile.jpg';
+
+interface InterestItem {
+  label: string;
+  value: string;
+}
+
+interface ProfileLink {
+  label: string;
+  href: string;
+}
+
+interface ExperienceLink {
+  label: string;
+  href: string;
+}
+
+interface ProfileData {
+  name: string;
+  title: string;
+  location: string;
+  age: number;
+  summary: string;
+  interests: InterestItem[];
+  links: ProfileLink[];
+}
+
+interface ExperienceItem {
+  period: string;
+  role: string;
+  company: string;
+  location: string;
+  tag: string | null;
+  description: string;
+  stack: string[];
+  links?: ExperienceLink[];
+}
+
+interface TimelineItem {
+  period: string;
+  title: string;
+  institution?: string;
+  detail?: string;
+}
+
+interface SkillItem {
+  label: string;
+  value: string;
+}
+
+interface SkillGroup {
+  title: string;
+  items: SkillItem[];
+}
+
+interface SpokenLanguage {
+  language: string;
+  level: string;
+}
+
+const profile: ProfileData = {
+  name: 'Matthijs Bos',
+  title: 'About me — Matthijs Bos',
+  location: 'Opperdoes, NL',
+  age: 35,
+  summary:
+    "Technical lead with a broad orientation and a passion for connecting people and technology. My strength lies in adopting a systemic perspective, whether it's within teams, organizations, or complex software and machines. My intrinsic motivation stems from the pursuit of sustainable solutions, which I enjoy contributing to from a responsible role. As a maker, I enjoy exploring the spectrum between traditional craftsmanship and modern technology.",
+  interests: [
+    {
+      label: 'Professional',
+      value: 'Software engineering, embedded development, cloud development.',
+    },
+    {
+      label: 'Personal',
+      value: 'Sailing, woodworking, metalworking, electronics, TV series, politics, home automation.',
+    },
+  ],
+  links: [
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/bosmatthijs/' },
+    { label: 'Thingiverse', href: 'https://www.thingiverse.com/matthijsbos/' },
+    { label: 'Printables', href: 'https://www.printables.com/@matthijsbos' },
+    { label: 'GitHub', href: 'https://github.com/matthijsbos' },
+  ],
+};
+
+const experience: ExperienceItem[] = [
+  {
+    period: '2024-08 – 2026-01',
+    role: 'Project Manager',
+    company: 'Total Productivity B.V.',
+    location: 'Broek op Langedijk, NL · Full-time',
+    tag: 'tp',
+    description:
+      'Development and realization of custom manufacturing solutions for the Dutch and European manufacturing industry, including assembly lines, automated testers, robotic solutions, and MES systems. Responsible for end-to-end project execution from initial quotation through site acceptance, coordinating internal and external stakeholders on budget, planning, resources, and progress. Account manager for MES customers on the VisualFactory platform.',
+    stack: ['Mechatronics', 'Robotics', 'Lean Manufacturing', 'IoT'],
+    links: [
+      { label: 'Project Video (YouTube)', href: 'https://www.youtube.com/watch?v=LVuMzXM7dck' },
+      { label: 'Nomuda VisualFactory', href: 'https://nomuda.com/visual-factory/' },
+    ],
+  },
+  {
+    period: '2020-12 – 2024-03',
+    role: 'Lead Software Engineer',
+    company: 'JOZ B.V.',
+    location: 'Westwoud, NL · Full-time',
+    tag: 'joz',
+    description:
+      'Development of control software for autonomous barn robots. As Team Lead Software Engineering (10 FTE), responsible for developing people, processes, capacity, and software quality within a rapidly growing organization, coordinating across engineering disciplines and external partners.',
+    stack: ['Embedded Systems', 'AGV', 'Navigation', 'Mechatronics', 'C++', 'CI/CD', 'TDD', 'IoT'],
+    links: [
+      { label: 'Barn-E Product Video (YouTube)', href: 'https://www.youtube.com/watch?v=pz4t0qIISTs' },
+      { label: 'Moov 2.0 Product Video (YouTube)', href: 'https://www.youtube.com/watch?v=3rWdd3X1igI' },
+    ],
+  },
+  {
+    period: '2017-05 – 2020-08',
+    role: 'Software Engineer',
+    company: 'HGG Profiling Equipment B.V.',
+    location: 'Wieringerwerf, NL · Full-time',
+    tag: 'hgg',
+    description:
+      'Development of machine control software for 3D robotic structural steel cutting systems. Focused on product and process development alongside remote and on-site project execution for the U.S. steel construction market in collaboration with local partners.',
+    stack: ['Real-time Systems', 'Embedded Systems', 'Robotics', 'CAD/CAM', 'C++', 'CI/CD', 'Thermal Plasma Cutting'],
+    links: [
+      { label: 'RPC 600–1200 Product Video (YouTube)', href: 'https://www.youtube.com/watch?v=4nSfMDJdfwQ' },
+      { label: 'PeddiBot-1200 Product Video (YouTube)', href: 'https://www.youtube.com/watch?v=43bTKJjfoZo' },
+    ],
+  },
+  {
+    period: '2008-08 – 2013-11',
+    role: 'ASP.NET Developer',
+    company: 'ICTZ B.V.',
+    location: 'Hoorn, NL · Part-time (8–16 hrs/wk)',
+    tag: null,
+    description:
+      'Development and administration of internal web applications supporting employees and business operations.',
+    stack: ['Microsoft ASP.NET', 'C#', 'IIS', 'SQL Server'],
+  },
+];
+
+const education: TimelineItem[] = [
+  {
+    period: '2010-09 – 2017-01',
+    title: 'BSc Computer Science (Informatica)',
+    institution: 'University of Amsterdam, NL',
+    detail: 'Electives in Information Science. Thesis: Model for the application of FPGAs as an educational tool (grade: 8.5/10).',
+  },
+  {
+    period: '2003-08 – 2010-06',
+    title: 'VWO (Bilingual — Science & Technology)',
+    institution: 'Sg. Werenfridus, Hoorn, NL',
+  },
+  {
+    period: '2007-08 – 2010-06',
+    title: 'International Baccalaureate — English A2 (Higher Level)',
+    institution: 'The IB Programme',
+  },
+  {
+    period: '2006-08 – 2007-06',
+    title: 'Certificate in Advanced English (Level 2)',
+    institution: 'University of Cambridge ESOL',
+  },
+];
+
+const extracurriculars: TimelineItem[] = [
+  {
+    period: '2026-09',
+    title: 'International Artificial Intelligence Summer School (IAISS 2026)',
+  },
+  {
+    period: '2025-09',
+    title: 'Summer School: Human-Centric ICT for Industry 5.0',
+    institution: 'University of Pisa, Italy',
+  },
+  {
+    period: '2014-10 – 2017-05',
+    title: 'Voluntary Social Worker — VluchtelingenWerk Noordwest-Nederland',
+    detail: 'Supporting refugees at a municipal level (2–8 hrs/wk).',
+  },
+  {
+    period: 'Ongoing',
+    title: 'Personal Maker & Engineering Projects',
+    detail: 'Hands-on builds at the intersection of woodworking, metalworking, mechatronics, and software engineering.',
+  },
+];
+
+const spokenLanguages: SpokenLanguage[] = [
+  { language: 'Dutch', level: 'Native' },
+  { language: 'English', level: 'Excellent' },
+  { language: 'French', level: 'Sufficient' },
+  { language: 'German', level: 'Sufficient' },
+];
+
+const skillGroups: SkillGroup[] = [
+  {
+    title: 'Languages & Frameworks',
+    items: [
+      { label: 'Languages', value: 'C, C++, C#, CSS, Java, JavaScript, HTML, PHP, Python, SQL, VHDL' },
+      { label: 'Frameworks', value: '.NET, Android, Arduino, Bootstrap, Durandal, Laravel, Qt, Yocto' },
+    ],
+  },
+  {
+    title: 'Tools & Infrastructure',
+    items: [
+      { label: 'IDEs & DBs', value: 'Automation Studio, Eclipse, ISE, NetBeans, Vim, Visual Studio, Vivado, MySQL, SQL Server' },
+      { label: 'Platforms & CAD', value: 'Ansible, AWS, Azure, B&R, CAD/CAM, CI/CD, CMake, Dev Containers, Docker, FPGA, Git, GitLab, Home Assistant, IoT, Jenkins, Linux, MSBuild, Nginx, Onshape, Scrum, SolidWorks, Stäubli, Travis CI, VirtualBox, VPS, WordPress' },
+    ],
+  },
+];
+
+const entries = await getCollection('posts');
+const localImages = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/content/posts/**/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true }
+);
+
+const tagCounts = new Map<string, number>();
+const tagCover = new Map<string, ImageMetadata>();
+
+const sortedEntries = entries
+  .map((entry) => {
+    const slug = entry.id.replace(/\/index$/, '');
+    const prefix = `/src/content/posts/${slug}/`;
+    const images = Object.entries(localImages)
+      .filter(([path]) => path.startsWith(prefix))
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, mod]) => mod.default);
+
+    const dateStr =
+      entry.data.date instanceof Date
+        ? entry.data.date.toISOString().slice(0, 10)
+        : String(entry.data.date).slice(0, 10);
+
+    return { entry, slug, dateStr, cover: images[0] };
+  })
+  .sort((a, b) => b.dateStr.localeCompare(a.dateStr));
+
+for (const item of sortedEntries) {
+  for (const tag of item.entry.data.tags ?? []) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    if (!tagCover.has(tag) && item.cover) {
+      tagCover.set(tag, item.cover);
+    }
+  }
+}
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{profile.title}</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 2.5rem 1.5rem 3.5rem;
+        background: #ffffff;
+        color: #111111;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      .top-bar {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .back-link {
+        color: #111111;
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+
+      .back-link:hover {
+        text-decoration: underline;
+      }
+
+      h2.section-label {
+        margin: 2.5rem 0 1rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #555555;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      @media (max-width: 720px) {
+        .grid-3 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 480px) {
+        .grid-3 {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .span-2 {
+        grid-column: span 2;
+      }
+
+      .span-3 {
+        grid-column: 1 / -1;
+      }
+
+      .photo-span-2-rows {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+        position: relative;
+        min-height: 100%;
+        overflow: hidden;
+        background: #f3f4f6;
+      }
+
+      .photo-span-2-rows img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: right center;
+        display: block;
+      }
+
+      @media (max-width: 720px) {
+        .span-2,
+        .span-3 {
+          grid-column: auto;
+        }
+
+        .photo-span-2-rows {
+          grid-column: auto;
+          grid-row: auto;
+          aspect-ratio: 1 / 1;
+          min-height: 0;
+        }
+      }
+
+      .card {
+        border: 1px solid #e5e7eb;
+        background: #ffffff;
+        padding: 1.5rem;
+        box-sizing: border-box;
+      }
+
+      .profile-name {
+        margin: 0 0 0.65rem;
+        font-size: 1.65rem;
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+
+      .profile-summary {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        color: #222222;
+      }
+
+      .links-row {
+        margin-top: 1.25rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid #f0f0f0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        font-size: 0.875rem;
+        color: #444444;
+      }
+
+      .links-row a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .links-row a:hover {
+        text-decoration: underline;
+      }
+
+      .meta-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+      }
+
+      .mini-heading {
+        margin: 0 0 0.6rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #666666;
+      }
+
+      .details-line {
+        margin: 0;
+        font-size: 0.875rem;
+        line-height: 1.55;
+        color: #222222;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 1.5rem;
+      }
+
+      .details-line span strong {
+        color: #666666;
+        font-weight: 500;
+      }
+
+      .interest-item {
+        margin: 0 0 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.45;
+        color: #222222;
+      }
+
+      .interest-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .exp-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .exp-title {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #111111;
+      }
+
+      .exp-period {
+        font-size: 0.85rem;
+        color: #666666;
+        white-space: nowrap;
+      }
+
+      .exp-loc {
+        margin: 0.25rem 0 0.85rem;
+        font-size: 0.85rem;
+        color: #666666;
+      }
+
+      .exp-desc {
+        margin: 0;
+        font-size: 0.925rem;
+        line-height: 1.5;
+        color: #222222;
+      }
+
+      .exp-links {
+        margin-top: 0.9rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 1.1rem;
+        font-size: 0.85rem;
+      }
+
+      .exp-links a {
+        color: #111111;
+        text-decoration: none;
+      }
+
+      .exp-links a:hover {
+        text-decoration: underline;
+      }
+
+      .stack-list {
+        margin-top: 0.9rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid #f0f0f0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+
+      .stack-pill {
+        font-size: 0.78rem;
+        padding: 0.2rem 0.55rem;
+        background: #f3f4f6;
+        color: #222222;
+      }
+
+      .tag-tile {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 220px;
+        background: #1f2937;
+        color: #ffffff;
+        text-decoration: none;
+        overflow: hidden;
+        box-sizing: border-box;
+      }
+
+      .tag-tile img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .tile-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.15) 0%,
+          rgba(0, 0, 0, 0.25) 60%,
+          rgba(0, 0, 0, 0.68) 100%
+        );
+        pointer-events: none;
+      }
+
+      .tile-bottom {
+        position: absolute;
+        left: 1rem;
+        right: 1rem;
+        bottom: 0.9rem;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        color: #ffffff;
+        font-size: 0.95rem;
+        font-weight: 500;
+        z-index: 1;
+      }
+
+      .empty-slot {
+        border: 1px dashed #e5e7eb;
+        background: #fafafa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 180px;
+        color: #9ca3af;
+        font-size: 0.85rem;
+      }
+
+      .skill-line {
+        margin: 0 0 0.65rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: #222222;
+      }
+
+      .skill-line:last-child {
+        margin-bottom: 0;
+      }
+
+      .timeline-entry {
+        margin-bottom: 1.1rem;
+      }
+
+      .timeline-entry:last-child {
+        margin-bottom: 0;
+      }
+
+      .timeline-top {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-size: 0.925rem;
+        font-weight: 600;
+      }
+
+      .timeline-period {
+        font-size: 0.82rem;
+        font-weight: 400;
+        color: #666666;
+      }
+
+      .timeline-sub {
+        margin: 0.15rem 0 0;
+        font-size: 0.85rem;
+        color: #555555;
+      }
+
+      .timeline-detail {
+        margin: 0.3rem 0 0;
+        font-size: 0.875rem;
+        line-height: 1.45;
+        color: #222222;
+      }
+
+      .lang-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+
+      .lang-line {
+        margin: 0;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: #222222;
+      }
+
+      .footer-link {
+        display: inline-block;
+        margin-top: 2.25rem;
+        color: #111111;
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+
+      .footer-link:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="top-bar">
+        <h1>About me</h1>
+        <a href="/" class="back-link">← Portfolio</a>
+      </div>
+
+      <div class="grid-3">
+        <div class="card span-2">
+          <h2 class="profile-name">{profile.name}</h2>
+          <p class="profile-summary">{profile.summary}</p>
+          <div class="links-row">
+            {profile.links.map((link) => (
+              <a href={link.href} target="_blank" rel="noopener noreferrer">
+                {link.label}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div class="photo-span-2-rows">
+          <Image
+            src={profilePhoto}
+            alt={profile.name}
+          />
+        </div>
+
+        <div class="card span-2 meta-grid">
+          <div>
+            <h3 class="mini-heading">Details</h3>
+            <p class="details-line">
+              <span><strong>Age:</strong> {profile.age}</span>
+              <span><strong>Location:</strong> {profile.location}</span>
+            </p>
+          </div>
+
+          <div>
+            <h3 class="mini-heading">Interests</h3>
+            {profile.interests.map((item) => (
+              <p class="interest-item">
+                <strong>{item.label}:</strong> {item.value}
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-label">Work Experience</h2>
+      <div class="grid-3">
+        {experience.map((job) => (
+          <>
+            <article class="card span-2">
+              <div class="exp-header">
+                <h3 class="exp-title">{job.role} — {job.company}</h3>
+                <span class="exp-period">{job.period}</span>
+              </div>
+              <p class="exp-loc">{job.location}</p>
+              <p class="exp-desc">{job.description}</p>
+              {job.links && job.links.length > 0 && (
+                <div class="exp-links">
+                  {job.links.map((link) => (
+                    <a href={link.href} target="_blank" rel="noopener noreferrer">
+                      {link.label} ↗
+                    </a>
+                  ))}
+                </div>
+              )}
+              <div class="stack-list">
+                {job.stack.map((tech) => (
+                  <span class="stack-pill">{tech}</span>
+                ))}
+              </div>
+            </article>
+
+            {job.tag ? (
+              <a href={`/tags/${job.tag}/`} class="tag-tile">
+                {tagCover.get(job.tag) && (
+                  <Image
+                    src={tagCover.get(job.tag)!}
+                    alt={`#${job.tag}`}
+                    width={600}
+                    height={600}
+                  />
+                )}
+                <div class="tile-scrim" />
+                <span class="tile-bottom">
+                  <span>#{job.tag}</span>
+                  <span>{tagCounts.get(job.tag) ?? 0}</span>
+                </span>
+              </a>
+            ) : (
+              <div class="empty-slot">No archive tag</div>
+            )}
+          </>
+        ))}
+      </div>
+
+      <h2 class="section-label">Education</h2>
+      <div class="grid-3">
+        <div class="card span-3">
+          {education.map((edu) => (
+            <div class="timeline-entry">
+              <div class="timeline-top">
+                <span>{edu.title}</span>
+                <span class="timeline-period">{edu.period}</span>
+              </div>
+              {edu.institution && <p class="timeline-sub">{edu.institution}</p>}
+              {edu.detail && <p class="timeline-detail">{edu.detail}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <h2 class="section-label">Extracurriculars</h2>
+      <div class="grid-3">
+        <div class="card span-3">
+          {extracurriculars.map((item) => (
+            <div class="timeline-entry">
+              <div class="timeline-top">
+                <span>{item.title}</span>
+                <span class="timeline-period">{item.period}</span>
+              </div>
+              {item.institution && <p class="timeline-sub">{item.institution}</p>}
+              {item.detail && <p class="timeline-detail">{item.detail}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <h2 class="section-label">Languages & Skills</h2>
+      <div class="grid-3">
+        <div class="card span-3 lang-list">
+          {spokenLanguages.map((lang) => (
+            <p class="lang-line">
+              <strong>{lang.language}:</strong> {lang.level}
+            </p>
+          ))}
+        </div>
+        {skillGroups.map((group) => (
+          <div class="card span-3">
+            <h3 class="mini-heading">{group.title}</h3>
+            {group.items.map((item) => (
+              <p class="skill-line">
+                <strong>{item.label}:</strong> {item.value}
+              </p>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </body>
+</html>
