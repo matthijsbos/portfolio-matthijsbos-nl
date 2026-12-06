@@ -56,7 +56,9 @@ const dateStr =
     ? entry.data.date.toISOString().slice(0, 10)
     : String(entry.data.date).slice(0, 10);
 
-const tags = entry.data.tags ?? [];
+const tags = [...(entry.data.tags ?? [])].sort((a, b) =>
+  a.localeCompare(b, undefined, { sensitivity: 'base' })
+);
 const primaryTag = tags[0];
 const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
 ---
