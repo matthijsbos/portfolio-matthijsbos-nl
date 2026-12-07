@@ -5,7 +5,6 @@ note: "Selected a split-top Moravian workbench design modeled in CAD for its bal
 tags:
   - cad
   - project-workbench
-  - woodworking
 links:
   - label: "YouTube"
     url: "https://www.youtube.com/watch?v=9vKPpp5_bbE"
