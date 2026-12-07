@@ -97,7 +97,8 @@ const experience: ExperienceItem[] = [
       'Development and realization of custom manufacturing solutions for the Dutch and European manufacturing industry, including assembly lines, automated testers, robotic solutions, and MES systems. Responsible for end-to-end project execution from initial quotation through site acceptance, coordinating internal and external stakeholders on budget, planning, resources, and progress. Account manager for MES customers on the VisualFactory platform.',
     stack: ['Mechatronics', 'Robotics', 'Lean Manufacturing', 'IoT'],
     links: [
-      { label: 'Project Video (YouTube)', href: 'https://www.youtube.com/watch?v=LVuMzXM7dck' },
+      { label: 'Project Video 1 (YouTube)', href: 'https://www.youtube.com/watch?v=LVuMzXM7dck' },
+      { label: 'Project Video 2 (YouTube)', href: 'https://www.youtube.com/watch?v=0SRLgAwXFrI' },
       { label: 'Nomuda VisualFactory', href: 'https://nomuda.com/visual-factory/' },
     ],
   },
@@ -662,7 +663,7 @@ for (const item of sortedEntries) {
           <div class="links-row">
             {profile.links.map((link) => (
               <a href={link.href} target="_blank" rel="noopener noreferrer">
-                {link.label}
+                {link.label} ↗
               </a>
             ))}
           </div>
@@ -731,7 +732,7 @@ for (const item of sortedEntries) {
                 </span>
               </a>
             ) : (
-              <div class="empty-slot">No archive tag</div>
+              <div></div>
             )}
           </>
         ))}
@@ -739,7 +740,7 @@ for (const item of sortedEntries) {
 
       <h2 class="section-label">Education</h2>
       <div class="grid-3">
-        <div class="card span-3">
+        <div class="card span-2">
           {education.map((edu) => (
             <div class="timeline-entry">
               <div class="timeline-top">
@@ -755,7 +756,7 @@ for (const item of sortedEntries) {
 
       <h2 class="section-label">Extracurriculars</h2>
       <div class="grid-3">
-        <div class="card span-3">
+        <div class="card span-2">
           {extracurriculars.map((item) => (
             <div class="timeline-entry">
               <div class="timeline-top">
@@ -771,7 +772,7 @@ for (const item of sortedEntries) {
 
       <h2 class="section-label">Languages & Skills</h2>
       <div class="grid-3">
-        <div class="card span-3 lang-list">
+        <div class="card span-2 lang-list">
           {spokenLanguages.map((lang) => (
             <p class="lang-line">
               <strong>{lang.language}:</strong> {lang.level}
@@ -779,7 +780,7 @@ for (const item of sortedEntries) {
           ))}
         </div>
         {skillGroups.map((group) => (
-          <div class="card span-3">
+          <div class="card span-2">
             <h3 class="mini-heading">{group.title}</h3>
             {group.items.map((item) => (
               <p class="skill-line">
