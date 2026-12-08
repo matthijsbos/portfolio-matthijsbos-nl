@@ -5,7 +5,6 @@ note: "Added a mitered oak control panel connected via Raspberry Pi GPIO to swit
 tags:
   - electrical
   - electronics
-  - homelab
   - project-homelab
   - woodworking
 ---
