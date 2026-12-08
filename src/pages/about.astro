@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import profilePhoto from '../assets/profile.jpg';
+import personalProjects from '../assets/personal-projects.jpg';
 
 interface InterestItem {
   label: string;
@@ -67,11 +68,11 @@ const profile: ProfileData = {
   location: 'Opperdoes, NL',
   age: 35,
   summary:
-    "Technical lead with a broad orientation and a passion for connecting people and technology. My strength lies in adopting a systemic perspective, whether it's within teams, organizations, or complex software and machines. My intrinsic motivation stems from the pursuit of sustainable solutions, which I enjoy contributing to from a responsible role. As a maker, I enjoy exploring the spectrum between traditional craftsmanship and modern technology.",
+    "Technical lead with a broad orientation and a passion for connecting people and technology. My strength lies in adopting a systemic perspective, whether it's within teams, organizations, or complex software and machines. As a maker, I enjoy exploring the spectrum between traditional craftsmanship and modern technology.",
   interests: [
     {
       label: 'Professional',
-      value: 'Software engineering, embedded development, cloud development.',
+      value: 'Software engineering, embedded & mechatronic systems, industrial automation, and cloud infrastructure.',
     },
     {
       label: 'Personal',
@@ -181,12 +182,10 @@ const extracurriculars: TimelineItem[] = [
     title: 'Voluntary Social Worker — VluchtelingenWerk Noordwest-Nederland',
     detail: 'Supporting refugees at a municipal level (2–8 hrs/wk).',
   },
-  {
-    period: 'Ongoing',
-    title: 'Personal Maker & Engineering Projects',
-    detail: 'Hands-on builds at the intersection of woodworking, metalworking, mechatronics, and software engineering.',
-  },
 ];
+
+const personalProjectsText =
+  'Hands-on builds at the intersection of woodworking, metalworking, mechatronics, and software engineering.';
 
 const spokenLanguages: SpokenLanguage[] = [
   { language: 'Dutch', level: 'Native' },
@@ -220,6 +219,7 @@ const localImages = import.meta.glob<{ default: ImageMetadata }>(
 
 const tagCounts = new Map<string, number>();
 const tagCover = new Map<string, ImageMetadata>();
+const tagLatestDate = new Map<string, string>();
 
 const sortedEntries = entries
   .map((entry) => {
@@ -242,11 +242,23 @@ const sortedEntries = entries
 for (const item of sortedEntries) {
   for (const tag of item.entry.data.tags ?? []) {
     tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    if (!tagLatestDate.has(tag)) {
+      tagLatestDate.set(tag, item.dateStr);
+    }
     if (!tagCover.has(tag) && item.cover) {
       tagCover.set(tag, item.cover);
     }
   }
 }
+
+const projectTags = Array.from(tagCounts.keys())
+  .filter((tag) => tag.startsWith('project-'))
+  .sort((a, b) => {
+    const dateDiff = (tagLatestDate.get(b) ?? '').localeCompare(tagLatestDate.get(a) ?? '');
+    return dateDiff !== 0
+      ? dateDiff
+      : a.localeCompare(b, undefined, { sensitivity: 'base' });
+  });
 ---
 
 <html lang="en">
@@ -420,21 +432,6 @@ for (const item of sortedEntries) {
         color: #666666;
       }
 
-      .details-line {
-        margin: 0;
-        font-size: 0.875rem;
-        line-height: 1.55;
-        color: #222222;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.35rem 1.5rem;
-      }
-
-      .details-line span strong {
-        color: #666666;
-        font-weight: 500;
-      }
-
       .interest-item {
         margin: 0 0 0.5rem;
         font-size: 0.875rem;
@@ -513,6 +510,112 @@ for (const item of sortedEntries) {
         color: #222222;
       }
 
+      .tile {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        background: #f3f4f6;
+        overflow: hidden;
+        box-sizing: border-box;
+      }
+
+      .intro-tile {
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 1.5rem 1.5rem 0.9rem;
+        background: #1f2937;
+        color: #ffffff;
+        text-decoration: none;
+      }
+
+      .intro-bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .intro-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.3) 0%,
+          rgba(0, 0, 0, 0.75) 100%
+        );
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .intro-inner {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+      }
+
+      .intro-content {
+        margin: auto 0;
+      }
+
+      .intro-bio {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.45;
+        color: #ffffff;
+        max-width: 24ch;
+      }
+
+      .photo-tile {
+        display: block;
+        width: 100%;
+        height: 100%;
+        color: #ffffff;
+        text-decoration: none;
+      }
+
+      .photo-tile img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .tile-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.00) 0%,
+          rgba(0, 0, 0, 0.00) 75%,
+          rgba(0, 0, 0, 0.55) 100%
+        );
+        pointer-events: none;
+      }
+      
+      .tile-bottom {
+        position: absolute;
+        left: 1rem;
+        right: 1rem;
+        bottom: 0.9rem;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        line-height: 1;
+        color: #ffffff;
+        font-size: 0.9rem;
+        z-index: 1;
+      }
+
+      .photo-tile:hover .tile-bottom {
+        text-decoration: underline;
+      }
+
       .tag-tile {
         position: relative;
         display: block;
@@ -533,43 +636,6 @@ for (const item of sortedEntries) {
         height: 100%;
         object-fit: cover;
         display: block;
-      }
-
-      .tile-scrim {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-          to bottom,
-          rgba(0, 0, 0, 0.15) 0%,
-          rgba(0, 0, 0, 0.25) 60%,
-          rgba(0, 0, 0, 0.68) 100%
-        );
-        pointer-events: none;
-      }
-
-      .tile-bottom {
-        position: absolute;
-        left: 1rem;
-        right: 1rem;
-        bottom: 0.9rem;
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        color: #ffffff;
-        font-size: 0.95rem;
-        font-weight: 500;
-        z-index: 1;
-      }
-
-      .empty-slot {
-        border: 1px dashed #e5e7eb;
-        background: #fafafa;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 180px;
-        color: #9ca3af;
-        font-size: 0.85rem;
       }
 
       .skill-line {
@@ -630,18 +696,6 @@ for (const item of sortedEntries) {
         font-size: 0.875rem;
         line-height: 1.5;
         color: #222222;
-      }
-
-      .footer-link {
-        display: inline-block;
-        margin-top: 2.25rem;
-        color: #111111;
-        text-decoration: none;
-        font-size: 0.9rem;
-      }
-
-      .footer-link:hover {
-        text-decoration: underline;
       }
     </style>
   </head>
@@ -788,6 +842,37 @@ for (const item of sortedEntries) {
               </p>
             ))}
           </div>
+        ))}
+      </div>
+
+      <h2 class="section-label">Personal Projects</h2>
+      <div class="grid-3">
+        <div class="tile intro-tile">
+          <Image src={personalProjects} alt="" class="intro-bg" width={600} height={600} />
+          <div class="intro-scrim" />
+          <div class="intro-inner">
+            <div class="intro-content">
+              <p class="intro-bio">{personalProjectsText}</p>
+            </div>
+          </div>
+        </div>
+
+        {projectTags.map((tag) => (
+          <a href={`/tags/${tag}/`} class="tile photo-tile">
+            {tagCover.get(tag) && (
+              <Image
+                src={tagCover.get(tag)!}
+                alt={`#${tag}`}
+                width={600}
+                height={600}
+              />
+            )}
+            <div class="tile-scrim" />
+            <span class="tile-bottom">
+              <span>#{tag}</span>
+              <span>{tagCounts.get(tag) ?? 0}</span>
+            </span>
+          </a>
         ))}
       </div>
     </div>
