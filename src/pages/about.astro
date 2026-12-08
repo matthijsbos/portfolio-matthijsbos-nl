@@ -267,6 +267,10 @@ const projectTags = Array.from(tagCounts.keys())
     <meta name="viewport" content="width=device-width" />
     <title>{profile.title}</title>
     <style>
+      html {
+        scrollbar-gutter: stable;
+      }
+
       body {
         margin: 0;
         padding: 2.5rem 1.5rem 3.5rem;
@@ -592,8 +596,8 @@ const projectTags = Array.from(tagCounts.keys())
         background: linear-gradient(
           to bottom,
           rgba(0, 0, 0, 0.00) 0%,
-          rgba(0, 0, 0, 0.00) 75%,
-          rgba(0, 0, 0, 0.55) 100%
+          rgba(0, 0, 0, 0.00) 85%,
+          rgba(0, 0, 0, 0.50) 100%
         );
         pointer-events: none;
       }
