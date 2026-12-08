@@ -29,7 +29,7 @@ const { tag } = Astro.props;
 const entries = await getCollection('posts');
 
 const localImages = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/content/posts/**/*.{jpg,jpeg,png,webp,avif}',
+  '/src/content/posts/**/*.{jpg,jpeg,png,webp,avif,gif}',
   { eager: true }
 );
 
