@@ -1,6 +1,6 @@
 ---
 date: 2019-09-29
-location: "Opperdoes, NL"
+location: "Abbekerk, NL"
 note: "Added a TIG-welded central axis for higher rigidity and LED lighting, and tested Wi-Fi remote yaw/pitch motion control alongside a live camera stream."
 tags:
   - electronics
