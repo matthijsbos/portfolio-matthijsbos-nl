@@ -25,6 +25,10 @@ function titleFromSlug(slug: string): string {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+function baseName(fileName: string): string {
+  return fileName.replace(/\.[^.]+$/, '');
+}
+
 const { tag } = Astro.props;
 const entries = await getCollection('posts');
 
@@ -33,16 +37,32 @@ const localImages = import.meta.glob<{ default: ImageMetadata }>(
   { eager: true }
 );
 
+const localVideos = import.meta.glob<string>(
+  '/src/content/posts/**/*.mp4',
+  { query: '?url', import: 'default', eager: true }
+);
+
 const posts = entries
   .filter((entry) => (entry.data.tags ?? []).includes(tag))
   .map((entry) => {
     const slug = entry.id.replace(/\/index$/, '');
     const prefix = `/src/content/posts/${slug}/`;
 
-    const images = Object.entries(localImages)
-      .filter(([path]) => path.startsWith(prefix))
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([, mod]) => mod.default);
+    const postImageFiles = Object.keys(localImages)
+      .filter((path) => path.startsWith(prefix))
+      .sort((a, b) => a.localeCompare(b))
+      .map((path) => ({
+        file: path.slice(prefix.length),
+        mod: localImages[path].default,
+      }));
+
+    const photoBases = new Set(postImageFiles.map((img) => baseName(img.file)));
+
+    const hasVideo = Object.keys(localVideos).some((path) => {
+      if (!path.startsWith(prefix)) return false;
+      const file = path.slice(prefix.length);
+      return photoBases.has(baseName(file));
+    });
 
     const dateStr =
       entry.data.date instanceof Date
@@ -53,8 +73,9 @@ const posts = entries
       slug,
       title: entry.data.title ?? titleFromSlug(slug),
       date: dateStr,
-      cover: images[0],
-      photoCount: images.length,
+      cover: postImageFiles[0]?.mod,
+      photoCount: postImageFiles.length,
+      hasVideo,
     };
   })
   .sort((a, b) => b.date.localeCompare(a.date));
@@ -157,7 +178,6 @@ const posts = entries
         pointer-events: none;
       }
 
-
       .tile-bottom {
         position: absolute;
         left: 1rem;
@@ -180,12 +200,21 @@ const posts = entries
       }
 
       .rect-icon {
-        width: 12px;
-        height: 9px;
+        width: 14px;
+        height: 10px;
         border: 1.4px solid currentColor;
         border-radius: 1.5px;
         box-sizing: border-box;
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .rect-icon svg {
+        width: 6px;
+        height: 6px;
+        display: block;
+        transform: translateX(0.3px);
       }
 
       .tile--empty .tile-bottom {
@@ -215,7 +244,7 @@ const posts = entries
           <a
             href={`/posts/${post.slug}/?from=${tag}`}
             class={post.cover ? 'tile' : 'tile tile--empty'}
-            title={`${post.date} — ${post.title} (${post.photoCount} ${post.photoCount === 1 ? 'photo' : 'photos'})`}
+            title={`${post.date} — ${post.title} (${post.photoCount} ${post.photoCount === 1 ? 'photo' : 'photos'}${post.hasVideo ? ', has video' : ''})`}
           >
             {post.cover ? (
               <>
@@ -232,7 +261,13 @@ const posts = entries
               <span>{post.date}</span>
               <span class="tile-count">
                 <span>{post.photoCount}</span>
-                <span class="rect-icon" aria-hidden="true" />
+                <span class="rect-icon" aria-hidden="true">
+                  {post.hasVideo && (
+                    <svg viewBox="0 0 8 10" aria-hidden="true">
+                      <polygon points="1.5,1 7,5 1.5,9" fill="currentColor" />
+                    </svg>
+                  )}
+                </span>
               </span>
             </span>
           </a>
