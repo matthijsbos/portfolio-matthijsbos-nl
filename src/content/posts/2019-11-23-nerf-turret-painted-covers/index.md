@@ -1,7 +1,7 @@
 ---
 date: 2019-11-23
 location: "Abbekerk, NL"
-note: "Painted the visible turret parts with magnetically mounted spherical panels, added a 3D-printed adjustable camera and laser mount aligned to the turret, and enabled full control via a web interface."
+note: "Painted the visible turret parts with magnetically mounted spherical panels, added a 3D-printed adjustable camera and laser mount aligned to the turret, and enabled full control via a web interface. Used current probe to diagnose gun motor voltage dips."
 tags:
   - 3d-printing
   - cad
