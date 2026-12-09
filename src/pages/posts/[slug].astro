@@ -21,22 +21,51 @@ function captionFromFile(fileName: string): string {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+function baseName(fileName: string): string {
+  return fileName.replace(/\.[^.]+$/, '');
+}
+
 const { entry, slug } = Astro.props;
 const { Content } = await render(entry);
 
 const localImages = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/content/posts/**/*.{jpg,jpeg,png,webp,avif,gif}',
+  '/src/content/posts/**/*.{jpg,jpeg,png,webp,avif}',
   { eager: true }
 );
 
+const localVideos = import.meta.glob<string>(
+  '/src/content/posts/**/*.mp4',
+  { query: '?url', import: 'default', eager: true }
+);
+
 const prefix = `/src/content/posts/${slug}/`;
+
+const videoByBase = new Map<string, string>();
+for (const [path, url] of Object.entries(localVideos)) {
+  if (!path.startsWith(prefix)) continue;
+  const file = path.slice(prefix.length);
+  videoByBase.set(baseName(file), url);
+}
+
+let seenGridVideo = false;
 
 const photos = Object.entries(localImages)
   .filter(([path]) => path.startsWith(prefix))
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([path, mod]) => {
     const file = path.slice(prefix.length);
-    return { file, mod: mod.default, caption: captionFromFile(file) };
+    const videoSrc = videoByBase.get(baseName(file)) ?? '';
+    const shouldAutoplay = Boolean(videoSrc) && !seenGridVideo;
+    if (videoSrc) {
+      seenGridVideo = true;
+    }
+    return {
+      file,
+      mod: mod.default,
+      caption: captionFromFile(file),
+      videoSrc,
+      shouldAutoplay,
+    };
   });
 
 const links = (entry.data.links ?? []).map((item) => {
@@ -183,11 +212,16 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
         text-align: left;
       }
 
-      .photo-btn img {
+      .photo-btn img,
+      .photo-btn video {
         width: 100%;
         height: 100%;
         object-fit: cover;
         display: block;
+      }
+
+      .photo-btn [hidden] {
+        display: none;
       }
 
       .info-meta {
@@ -261,11 +295,16 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
         overflow: hidden;
       }
 
-      .slide-frame img {
+      .slide-frame img,
+      .slide-frame video {
         max-width: 100%;
         max-height: 100%;
         object-fit: contain;
         display: block;
+      }
+
+      .slide-frame [hidden] {
+        display: none;
       }
 
       .dots {
@@ -305,7 +344,28 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
             {photos.map((p, i) => (
               <div class="tile">
                 <button type="button" class="photo-btn" data-slide-index={i}>
-                  <Image src={p.mod} alt={p.caption} width={600} height={600} />
+                  {p.videoSrc ? (
+                    <>
+                      <video
+                        class="grid-video"
+                        data-autoplay={p.shouldAutoplay ? 'true' : 'false'}
+                        src={p.shouldAutoplay ? p.videoSrc : `${p.videoSrc}#t=0.1`}
+                        autoplay={p.shouldAutoplay}
+                        loop={p.shouldAutoplay}
+                        muted
+                        playsinline
+                        preload="metadata"
+                      />
+                      <img
+                        class="grid-fallback"
+                        src={p.mod.src}
+                        alt={p.caption}
+                        hidden
+                      />
+                    </>
+                  ) : (
+                    <Image src={p.mod} alt={p.caption} width={600} height={600} />
+                  )}
                 </button>
               </div>
             ))}
@@ -353,7 +413,8 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
         </div>
 
         <div class="slide-frame">
-          <img id="slide-img" src="" alt="" />
+          <img id="slide-img" src="" alt="" hidden />
+          <video id="slide-video" controls playsinline preload="metadata" hidden />
         </div>
 
         {photos.length > 0 && (
@@ -365,7 +426,8 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
                 data-index={i}
                 data-src={p.mod.src}
                 data-alt={p.caption}
-                aria-label={`Photo ${i + 1}`}
+                data-video-src={p.videoSrc}
+                aria-label={`Item ${i + 1}`}
               />
             ))}
           </div>
@@ -386,30 +448,93 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
       const slideMode = document.getElementById('slide-mode') as HTMLElement;
       const backToPost = document.getElementById('back-to-post') as HTMLButtonElement;
       const slideImg = document.getElementById('slide-img') as HTMLImageElement;
+      const slideVideo = document.getElementById('slide-video') as HTMLVideoElement;
       const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('.dot-btn'));
 
       let activeIdx = 0;
       let pushedSlideState = false;
 
-      function setSlide(index: number) {
+      // Grid stays muted; only the first grid video autoplays, and all fall back to photo on error
+      document.querySelectorAll<HTMLVideoElement>('.grid-video').forEach((vid) => {
+        const btn = vid.closest('.photo-btn');
+        const fallbackImg = btn?.querySelector<HTMLImageElement>('.grid-fallback');
+        const shouldAutoplay = vid.dataset.autoplay === 'true';
+        const showFallback = () => {
+          vid.hidden = true;
+          if (fallbackImg) fallbackImg.hidden = false;
+        };
+        vid.muted = true;
+        vid.addEventListener('error', showFallback);
+        if (shouldAutoplay) {
+          vid.play().catch(() => {
+            if (vid.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+              showFallback();
+            }
+          });
+        } else {
+          vid.pause();
+        }
+      });
+
+      function stopSlideVideo() {
+        slideVideo.pause();
+        slideVideo.removeAttribute('src');
+        slideVideo.load();
+      }
+
+      function showSlideFallback(imgSrc: string, imgAlt: string) {
+        stopSlideVideo();
+        slideVideo.hidden = true;
+        slideImg.hidden = false;
+        slideImg.src = imgSrc;
+        slideImg.alt = imgAlt;
+      }
+
+      slideVideo.addEventListener('error', () => {
+        const target = dots[activeIdx];
+        if (!target) return;
+        showSlideFallback(target.dataset.src ?? '', target.dataset.alt ?? '');
+      });
+
+      function setSlide(index: number, enableAudio = false) {
         if (dots.length === 0) return;
         activeIdx = ((index % dots.length) + dots.length) % dots.length;
         const target = dots[activeIdx];
-        slideImg.src = target.dataset.src ?? '';
-        slideImg.alt = target.dataset.alt ?? '';
+        const imgSrc = target.dataset.src ?? '';
+        const imgAlt = target.dataset.alt ?? '';
+        const videoSrc = target.dataset.videoSrc ?? '';
+
+        if (videoSrc) {
+          slideImg.hidden = true;
+          slideImg.src = '';
+          slideVideo.hidden = false;
+          slideVideo.src = videoSrc;
+          slideVideo.muted = !enableAudio;
+          slideVideo.volume = 1;
+          slideVideo.play().catch(() => {
+            if (!slideVideo.muted) {
+              slideVideo.muted = true;
+              slideVideo.play().catch(() => {});
+            }
+          });
+        } else {
+          showSlideFallback(imgSrc, imgAlt);
+        }
+
         dots.forEach((d, i) => d.classList.toggle('is-active', i === activeIdx));
       }
 
       function showGrid() {
+        stopSlideVideo();
         slideMode.hidden = true;
         gridMode.hidden = false;
         pushedSlideState = false;
       }
 
-      function openSlide(index: number) {
+      function openSlide(index: number, enableAudio = false) {
         gridMode.hidden = true;
         slideMode.hidden = false;
-        setSlide(index);
+        setSlide(index, enableAudio);
         if (!pushedSlideState) {
           history.pushState({ slideView: true }, '', window.location.href);
           pushedSlideState = true;
@@ -433,12 +558,16 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
 
       document.querySelectorAll<HTMLButtonElement>('.photo-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          openSlide(Number(btn.dataset.slideIndex ?? 0));
+          const hasVideo = Boolean(dots[Number(btn.dataset.slideIndex ?? 0)]?.dataset.videoSrc);
+          openSlide(Number(btn.dataset.slideIndex ?? 0), hasVideo);
         });
       });
 
       dots.forEach((dot) => {
-        dot.addEventListener('click', () => setSlide(Number(dot.dataset.index ?? 0)));
+        dot.addEventListener('click', () => {
+          const hasVideo = Boolean(dot.dataset.videoSrc);
+          setSlide(Number(dot.dataset.index ?? 0), hasVideo);
+        });
       });
 
       backToPost?.addEventListener('click', closeSlide);
@@ -446,8 +575,8 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
       document.addEventListener('keydown', (e) => {
         if (slideMode.hidden) return;
         if (e.key === 'Escape') closeSlide();
-        if (e.key === 'ArrowLeft') setSlide(activeIdx - 1);
-        if (e.key === 'ArrowRight') setSlide(activeIdx + 1);
+        if (e.key === 'ArrowLeft') setSlide(activeIdx - 1, false);
+        if (e.key === 'ArrowRight') setSlide(activeIdx + 1, false);
       });
     </script>
   </body>
